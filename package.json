@@ -1,0 +1,17 @@
+{
+  "name": "pharmaflow",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build:shared": "npm run build -w @pharmaflow/shared",
+    "dev:api": "npm run start:dev -w @pharmaflow/api",
+    "dev:web": "npm run dev -w @pharmaflow/web",
+    "build": "npm run build -w @pharmaflow/shared && npm run build -w @pharmaflow/api && npm run build -w @pharmaflow/web",
+    "test": "npm run test -w @pharmaflow/api && npm run test -w @pharmaflow/web",
+    "db:migrate": "npm run prisma:migrate -w @pharmaflow/api",
+    "db:seed": "npm run prisma:seed -w @pharmaflow/api",
+    "postinstall": "npm run build -w @pharmaflow/shared"
+  },
+  "engines": { "node": ">=20" }
+}
