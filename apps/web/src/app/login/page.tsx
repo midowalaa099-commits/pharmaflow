@@ -1,5 +1,6 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@pharmaflow/shared';
 import { Languages, Pill } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -11,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { DEMO_MODE } from '@/lib/demo';
 import { useI18n } from '@/lib/i18n';
 
 export default function LoginPage() {
@@ -23,15 +25,16 @@ export default function LoginPage() {
 
   useEffect(() => { if (user) router.replace('/dashboard'); }, [user, router]);
 
-  const onSubmit = handleSubmit(async (v) => {
+  const signIn = async (email: string, password: string) => {
     setError(null);
     try {
-      await login(v.email, v.password);
+      await login(email, password);
       router.replace('/dashboard');
     } catch (e) {
       setError(e instanceof ApiError && e.status === 429 ? t.auth.tooMany : t.auth.invalid);
     }
-  });
+  };
+  const onSubmit = handleSubmit((v) => signIn(v.email, v.password));
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-accent/40 to-background p-4">
@@ -58,6 +61,19 @@ export default function LoginPage() {
             </form>
           </CardContent>
         </Card>
+        {DEMO_MODE && (
+          <Card className="mt-4">
+            <CardHeader>
+              <CardTitle>{t.demo.title}</CardTitle>
+              <CardDescription>{t.demo.hint}</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-2">
+              {DEMO_ACCOUNTS.map((a) => (
+                <Button key={a.role} variant="outline" disabled={formState.isSubmitting} onClick={() => signIn(a.email, DEMO_PASSWORD)}>{t.demo.roles[a.role]}</Button>
+              ))}
+            </CardContent>
+          </Card>
+        )}
         <div className="mt-4 text-center">
           <Button variant="ghost" size="sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}><Languages className="size-4" />{lang === 'ar' ? 'English' : 'العربية'}</Button>
         </div>

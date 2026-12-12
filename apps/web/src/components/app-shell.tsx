@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
+import { DEMO_MODE } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 
 interface NavItem { href: string; label: string; icon: React.ComponentType<{ className?: string }>; perm: Permission }
@@ -130,6 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
+        {DEMO_MODE && <p role="note" className="border-b bg-amber-50 px-4 py-2 text-center text-sm text-amber-900 no-print">{t.demo.banner}</p>}
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>

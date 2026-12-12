@@ -17,6 +17,9 @@ const schema = z.object({
   WHATSAPP_GRAPH_API_VERSION: z.string().default('v21.0'),
   // Shared with the web proxy so the API can trust the client IP it forwards (rate limiting).
   PROXY_SHARED_SECRET: z.string().min(32).optional(),
+  // Public demo: locks account settings; GET /api/demo/reset (Bearer CRON_SECRET) reseeds the demo data.
+  DEMO_MODE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  CRON_SECRET: z.string().min(32).optional(),
 }).refine((c) => c.NODE_ENV !== 'production' || !/change-me|dev-only/i.test(c.JWT_ACCESS_SECRET), {
   path: ['JWT_ACCESS_SECRET'], message: 'placeholder secret is not allowed in production',
 });

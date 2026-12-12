@@ -82,3 +82,12 @@ export interface Paginated<T> {
   page: number;
   pageSize: number;
 }
+
+/** Public demo login (DEMO_MODE only). The demo data is reset nightly. */
+export const DEMO_PASSWORD = 'Demo@12345';
+export const DEMO_ACCOUNTS: { role: RoleKey; email: string }[] = [
+  { role: 'OWNER', email: 'owner@demo.pharmaflow.local' },
+  { role: 'MANAGER', email: 'manager@demo.pharmaflow.local' },
+  { role: 'PHARMACIST', email: 'pharmacist@demo.pharmaflow.local' },
+  { role: 'CASHIER', email: 'cashier@demo.pharmaflow.local' },
+];

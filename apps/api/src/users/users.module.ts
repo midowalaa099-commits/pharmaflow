@@ -5,6 +5,7 @@ import { ArrayUnique, IsArray, IsBoolean, IsEmail, IsIn, IsOptional, IsString, I
 import { AuditService } from '../audit/audit.service';
 import { hashPassword } from '../auth/auth.service';
 import { AuthUser, CurrentUser, RequirePermissions } from '../common/auth-user';
+import { DemoLocked } from '../demo/demo.module';
 import { PrismaService } from '../prisma/prisma.service';
 
 class CreateUserDto {
@@ -97,16 +98,16 @@ class UsersController {
   @Get('users') @RequirePermissions('employees.view')
   list(@CurrentUser() u: AuthUser) { return this.users.list(u); }
 
-  @Post('users') @RequirePermissions('employees.manage')
+  @Post('users') @RequirePermissions('employees.manage') @DemoLocked()
   create(@CurrentUser() u: AuthUser, @Body() dto: CreateUserDto) { return this.users.create(u, dto); }
 
-  @Patch('users/:id') @RequirePermissions('employees.manage')
+  @Patch('users/:id') @RequirePermissions('employees.manage') @DemoLocked()
   update(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) { return this.users.update(u, id, dto); }
 
   @Get('roles') @RequirePermissions('employees.view')
   roles(@CurrentUser() u: AuthUser) { return this.users.roles(u); }
 
-  @Put('roles/:id/permissions') @RequirePermissions('employees.manage')
+  @Put('roles/:id/permissions') @RequirePermissions('employees.manage') @DemoLocked()
   setPermissions(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: SetPermissionsDto) { return this.users.setPermissions(u, id, dto.permissions); }
 
   @Get('permissions') @RequirePermissions('employees.view')

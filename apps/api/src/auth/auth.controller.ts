@@ -5,6 +5,7 @@ import type { CookieOptions, Request, Response } from 'express';
 import { AuthUser, CurrentUser, Public } from '../common/auth-user';
 import { config } from '../config';
 import { ChangePasswordDto, LoginDto } from './auth.dto';
+import { DemoLocked } from '../demo/demo.module';
 import { AuthService } from './auth.service';
 
 export const REFRESH_COOKIE = 'pf_rt';
@@ -65,7 +66,7 @@ export class AuthController {
   }
 
   @ApiBearerAuth()
-  @Post('change-password')
+  @Post('change-password') @DemoLocked()
   @HttpCode(204)
   changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {
     return this.auth.changePassword(user.id, dto.currentPassword, dto.newPassword);

@@ -24,6 +24,11 @@ export const ar = {
     tooMany: 'محاولات كثيرة، حاول بعد دقيقة', changePassword: 'تغيير كلمة المرور', currentPassword: 'كلمة المرور الحالية',
     newPassword: 'كلمة المرور الجديدة', minPassword: 'ثمانية أحرف على الأقل', passwordChanged: 'تم تغيير كلمة المرور',
   },
+  demo: {
+    title: 'جرّب النسخة التجريبية', hint: 'ادخل بأي دور لترى ما يتاح له. البيانات تجريبية وتُعاد كل ليلة.',
+    banner: 'نسخة تجريبية: كل البيانات وهمية وتُعاد كل ليلة. تغيير كلمات المرور والموظفين معطّل.',
+    roles: { OWNER: 'المالك', MANAGER: 'المدير', PHARMACIST: 'الصيدلي', CASHIER: 'الكاشير' },
+  },
   dashboard: {
     todaySales: 'مبيعات اليوم (صافي)', salesCount: 'عدد الفواتير اليوم', grossProfit: 'إجمالي الربح التقديري', totalProducts: 'إجمالي المنتجات',
     lowStock: 'منتجات منخفضة المخزون', nearExpiry: 'دفعات تنتهي خلال 30 يومًا', expired: 'دفعات منتهية الصلاحية', recentSales: 'أحدث المبيعات',
@@ -142,6 +147,11 @@ export const en: Dictionary = {
     submit: 'Sign in', invalid: 'Invalid email or password', emailInvalid: 'Enter a valid email',
     tooMany: 'Too many attempts, try again in a minute', changePassword: 'Change password', currentPassword: 'Current password',
     newPassword: 'New password', minPassword: 'At least 8 characters', passwordChanged: 'Password changed',
+  },
+  demo: {
+    title: 'Try the demo', hint: 'Sign in as any role to see what it can do. The data is fake and resets every night.',
+    banner: 'Demo: all data is fake and resets every night. Changing passwords and employees is disabled.',
+    roles: { OWNER: 'Owner', MANAGER: 'Manager', PHARMACIST: 'Pharmacist', CASHIER: 'Cashier' },
   },
   dashboard: {
     todaySales: "Today's sales (net)", salesCount: 'Invoices today', grossProfit: 'Estimated gross profit', totalProducts: 'Total products',

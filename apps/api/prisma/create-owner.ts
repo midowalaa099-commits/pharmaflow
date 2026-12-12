@@ -5,7 +5,7 @@
  */
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { createPharmacy } from './pharmacy';
+import { createPharmacy } from '../src/common/pharmacy';
 
 async function main() {
   const [pharmacyName, ownerName, email] = process.argv.slice(2);

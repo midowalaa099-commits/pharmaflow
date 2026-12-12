@@ -2,6 +2,8 @@
 
 Pharmacy management SaaS (MVP). It covers batch-based inventory with FEFO, purchasing, a point of sale, returns, expiry tracking, financial reports and a read-only AI assistant. Arabic is the default language (RTL); English (LTR) is a toggle away.
 
+**Live demo:** https://pharmaflow-wheat.vercel.app. Pick a role on the login page (Owner, Manager, Pharmacist or Cashier). All data is fake and resets every night.
+
 | Part | Stack |
 |---|---|
 | `apps/api` | NestJS 11 (REST), Prisma 6, PostgreSQL, JWT access + rotating refresh tokens, Swagger, class-validator |
@@ -61,6 +63,7 @@ Purchases and sales are created through the same services the API uses, so stock
 | `CORS_ORIGINS` | no | Only needed if a browser calls the API directly |
 | `ANTHROPIC_API_KEY`, `AI_MODEL` | no | Enables the AI assistant. Without them the assistant says it isn't configured and everything else works |
 | `WHATSAPP_*` | no | WhatsApp Cloud API; inactive until set |
+| `DEMO_MODE`, `CRON_SECRET` | no | Public demo only: locks account settings and enables the nightly reset (see Vercel below). Never on a real pharmacy: the reset empties the database |
 | `PROXY_SHARED_SECRET` | recommended in production | Same value in web and API. Without it, every request reaches the API from the proxy, so rate limits are shared by all visitors |
 
 `apps/web/.env.local`: `API_URL`, the proxy target, read at runtime, and optionally `PROXY_SHARED_SECRET`, which must match the API's value.
@@ -124,7 +127,8 @@ Live: web https://pharmaflow-wheat.vercel.app, API https://pharmaflow-api-five.v
 - API env: `DATABASE_URL` (Neon integration), `JWT_ACCESS_SECRET`, `CORS_ORIGINS`, `PROXY_SHARED_SECRET`. Web env: `API_URL`, `PROXY_SHARED_SECRET`.
 - Migrations: `DATABASE_URL=<Neon unpooled URL> npx prisma migrate deploy` from `apps/api` before deploying a schema change.
 - Both projects are connected to this GitHub repo: a push to `main` deploys production, and other branches and PRs get preview deployments. Preview deployments have no env vars set, so they can't reach the database.
-- Production has no demo data. Create the first pharmacy and owner with:
+- This deployment is a public demo: `DEMO_MODE=true` (API) and `NEXT_PUBLIC_DEMO_MODE=true` (web) show one-click demo logins and a banner, and block password, employee and role changes so one visitor can't lock out the rest. A Vercel Cron job calls `GET /api/demo/reset` daily at 03:00 UTC (authorized by `CRON_SECRET`); it empties every table and reseeds the demo pharmacy.
+- For a real pharmacy, deploy without the demo flags and create the first owner with:
   `OWNER_PASSWORD='<your password>' DATABASE_URL=<Neon unpooled URL> npm run create-owner -w apps/api -- "<pharmacy name>" "<owner name>" <email>`
 - The rate limiter is in memory, so each warm function instance keeps its own counters.
 
