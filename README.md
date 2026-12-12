@@ -123,7 +123,7 @@ Live: web https://pharmaflow-wheat.vercel.app, API https://pharmaflow-api-five.v
 - Two Vercel projects from this repo: `pharmaflow` (root `apps/web`, Next.js) and `pharmaflow-api` (root `apps/api`, NestJS preset, Node 22.x).
 - API env: `DATABASE_URL` (Neon integration), `JWT_ACCESS_SECRET`, `CORS_ORIGINS`, `PROXY_SHARED_SECRET`. Web env: `API_URL`, `PROXY_SHARED_SECRET`.
 - Migrations: `DATABASE_URL=<Neon unpooled URL> npx prisma migrate deploy` from `apps/api` before deploying a schema change.
-- The projects are not connected to Git; deploy with `vercel deploy --prod` (API linked at the repo root; web via `VERCEL_PROJECT_ID`).
+- Both projects are connected to this GitHub repo: a push to `main` deploys production, and other branches and PRs get preview deployments. Preview deployments have no env vars set, so they can't reach the database.
 - Production has no demo data. Create the first pharmacy and owner with:
   `OWNER_PASSWORD='<your password>' DATABASE_URL=<Neon unpooled URL> npm run create-owner -w apps/api -- "<pharmacy name>" "<owner name>" <email>`
 - The rate limiter is in memory, so each warm function instance keeps its own counters.
