@@ -40,3 +40,23 @@ describe('config', () => {
     expect(load()().NODE_ENV).toBe('production');
   });
 });
+
+describe('clientIp', () => {
+  const load = () => { let m!: typeof import('../src/common/client-ip'); jest.isolateModules(() => { m = require('../src/common/client-ip'); }); return m.clientIp; };
+  const env = { ...process.env };
+  afterEach(() => { process.env = { ...env }; });
+  const secret = 's'.repeat(40);
+  it('trusts the forwarded IP only with the right proxy secret', () => {
+    process.env.PROXY_SHARED_SECRET = secret;
+    const clientIp = load();
+    const req = (h: Record<string, string>) => ({ ip: '10.0.0.1', headers: h });
+    expect(clientIp(req({ 'x-pf-proxy-secret': secret, 'x-pf-client-ip': '203.0.113.7' }))).toBe('203.0.113.7');
+    expect(clientIp(req({ 'x-pf-proxy-secret': 'wrong'.padEnd(40, 'x'), 'x-pf-client-ip': '203.0.113.7' }))).toBe('10.0.0.1');
+    expect(clientIp(req({ 'x-pf-client-ip': '203.0.113.7' }))).toBe('10.0.0.1');
+    expect(clientIp(req({ 'x-pf-proxy-secret': secret, 'x-pf-client-ip': 'not-an-ip' }))).toBe('10.0.0.1');
+  });
+  it('ignores the header when no secret is configured', () => {
+    delete process.env.PROXY_SHARED_SECRET;
+    expect(load()({ ip: '10.0.0.1', headers: { 'x-pf-proxy-secret': '', 'x-pf-client-ip': '203.0.113.7' } })).toBe('10.0.0.1');
+  });
+});

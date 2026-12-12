@@ -3,7 +3,9 @@
 // and every query in the API filters by the pharmacyId of the authenticated user.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // rhel-openssl-3.0.x: Vercel Functions runtime
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {

@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ClientIpThrottlerGuard } from './common/client-ip';
 import { AiModule } from './ai/ai.module';
 import { AuditModule } from './audit/audit.service';
 import { AuthController } from './auth/auth.controller';
@@ -35,7 +36,7 @@ import { WhatsAppModule } from './whatsapp/whatsapp.module';
   providers: [
     AuthService,
     // Order matters: rate limit, then authenticate, then authorize.
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: ClientIpThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],

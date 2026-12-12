@@ -10,7 +10,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "ts-node prisma/seed.ts",
     "test": "jest --runInBand",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "create-owner": "ts-node prisma/create-owner.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

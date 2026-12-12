@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+// Vercel's NestJS preset picks the entrypoint that imports @nestjs/core directly.
+import '@nestjs/core';
 import { createApp } from './bootstrap';
 import { config } from './config';
 

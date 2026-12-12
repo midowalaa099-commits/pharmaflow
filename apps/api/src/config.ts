@@ -15,6 +15,8 @@ const schema = z.object({
   WHATSAPP_APP_SECRET: z.string().optional(),
   WHATSAPP_ACCESS_TOKEN: z.string().optional(),
   WHATSAPP_GRAPH_API_VERSION: z.string().default('v21.0'),
+  // Shared with the web proxy so the API can trust the client IP it forwards (rate limiting).
+  PROXY_SHARED_SECRET: z.string().min(32).optional(),
 }).refine((c) => c.NODE_ENV !== 'production' || !/change-me|dev-only/i.test(c.JWT_ACCESS_SECRET), {
   path: ['JWT_ACCESS_SECRET'], message: 'placeholder secret is not allowed in production',
 });

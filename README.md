@@ -26,7 +26,7 @@ npm run dev:api                               # http://localhost:4000/api, Swagg
 npm run dev:web                               # http://localhost:3000
 ```
 
-The browser only talks to the web origin. Next rewrites `/api/*` to `API_URL`, so the refresh-token cookie stays first-party (`SameSite=Strict`, `httpOnly`). No API origin or API key reaches client code.
+The browser only talks to the web origin. The web app's middleware ([apps/web/src/middleware.ts](apps/web/src/middleware.ts)) proxies `/api/*` to `API_URL`, so the refresh-token cookie stays first-party (`SameSite=Strict`, `httpOnly`). No API origin or API key reaches client code. When `PROXY_SHARED_SECRET` is set in both apps, the proxy also forwards the visitor's IP, so the API's rate limits apply per visitor rather than to the proxy as a whole.
 
 ### Demo accounts (development seed only)
 
@@ -61,15 +61,16 @@ Purchases and sales are created through the same services the API uses, so stock
 | `CORS_ORIGINS` | no | Only needed if a browser calls the API directly |
 | `ANTHROPIC_API_KEY`, `AI_MODEL` | no | Enables the AI assistant. Without them the assistant says it isn't configured and everything else works |
 | `WHATSAPP_*` | no | WhatsApp Cloud API; inactive until set |
+| `PROXY_SHARED_SECRET` | recommended in production | Same value in web and API. Without it, every request reaches the API from the proxy, so rate limits are shared by all visitors |
 
-`apps/web/.env.local`: `API_URL`, the proxy target. It is read when `next build` runs, so set it before building.
+`apps/web/.env.local`: `API_URL`, the proxy target, read at runtime, and optionally `PROXY_SHARED_SECRET`, which must match the API's value.
 
 Note: if `ANTHROPIC_API_KEY` is already exported in your shell, the API uses it, because a `.env` file does not override existing environment variables.
 
 ## Docker
 
 ```bash
-cp .env.example .env     # set POSTGRES_PASSWORD and JWT_ACCESS_SECRET (openssl rand -base64 48)
+cp .env.example .env     # set POSTGRES_PASSWORD, JWT_ACCESS_SECRET and PROXY_SHARED_SECRET
 docker compose up --build
 ```
 
@@ -110,10 +111,22 @@ Web tests cover the login form, the API client's refresh-on-401, the i18n/RTL sw
 ## Deployment notes
 
 - Run the API behind HTTPS (cookies are `Secure` in production) and set a strong `JWT_ACCESS_SECRET`.
-- Build the web image with `--build-arg API_URL=<internal API URL>`.
+- Give the web container `API_URL` (internal API URL) and the same `PROXY_SHARED_SECRET` as the API.
 - Run `prisma migrate deploy` before starting a new API version. The Docker CMD already does this.
 - Back up PostgreSQL. Stock, money and the audit trail all live there.
 - The API is stateless (refresh tokens are in the DB), so it can scale horizontally. The login rate limiter is in-memory per instance; use a shared store if you run several instances.
+
+### Vercel (free tier)
+
+Live: web https://pharmaflow-wheat.vercel.app, API https://pharmaflow-api-five.vercel.app (Neon Postgres, region fra1).
+
+- Two Vercel projects from this repo: `pharmaflow` (root `apps/web`, Next.js) and `pharmaflow-api` (root `apps/api`, NestJS preset, Node 22.x).
+- API env: `DATABASE_URL` (Neon integration), `JWT_ACCESS_SECRET`, `CORS_ORIGINS`, `PROXY_SHARED_SECRET`. Web env: `API_URL`, `PROXY_SHARED_SECRET`.
+- Migrations: `DATABASE_URL=<Neon unpooled URL> npx prisma migrate deploy` from `apps/api` before deploying a schema change.
+- The projects are not connected to Git; deploy with `vercel deploy --prod` (API linked at the repo root; web via `VERCEL_PROJECT_ID`).
+- Production has no demo data. Create the first pharmacy and owner with:
+  `OWNER_PASSWORD='<your password>' DATABASE_URL=<Neon unpooled URL> npm run create-owner -w apps/api -- "<pharmacy name>" "<owner name>" <email>`
+- The rate limiter is in memory, so each warm function instance keeps its own counters.
 
 ## Integrations that need credentials
 

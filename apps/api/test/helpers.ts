@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { RoleKey } from '@pharmaflow/shared';
 import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { createPharmacy } from '../prisma/seed';
+import { createPharmacy } from '../prisma/pharmacy';
 import { createApp } from '../src/bootstrap';
 import { addDays, todayInTz } from '../src/common/dates';
 import { PrismaService } from '../src/prisma/prisma.service';

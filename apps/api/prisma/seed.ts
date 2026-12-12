@@ -1,7 +1,6 @@
 /* Demo data for LOCAL DEVELOPMENT ONLY. Refuses to run in production. */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS, ROLE_KEYS, RoleKey } from '@pharmaflow/shared';
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { AppModule } from '../src/app.module';
@@ -10,26 +9,10 @@ import { loadAuthUser } from '../src/common/guards';
 import { StockService } from '../src/inventory/stock.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { PurchasesService } from '../src/purchases/purchases.module';
+import { createPharmacy } from './pharmacy';
 import { SalesService } from '../src/sales/sales.module';
 
 export const DEMO_PASSWORD = 'Demo@12345';
-const ROLE_NAMES: Record<RoleKey, string> = { OWNER: 'المالك', MANAGER: 'المدير', PHARMACIST: 'الصيدلي', CASHIER: 'الكاشير' };
-
-/** Creates permissions, a pharmacy with the four system roles, and returns role ids. Used by seed and tests. */
-export async function createPharmacy(prisma: PrismaClient, name: string, nameEn: string) {
-  for (const key of PERMISSIONS) await prisma.permission.upsert({ where: { key }, update: {}, create: { key } });
-  const perms = new Map((await prisma.permission.findMany()).map((p) => [p.key, p.id]));
-  const pharmacy = await prisma.pharmacy.create({ data: { name, nameEn, phone: '0100000000', address: 'عنوان تجريبي', invoiceFooter: 'شكرًا لزيارتكم — بيانات تجريبية' } });
-  const roles = {} as Record<RoleKey, string>;
-  for (const key of ROLE_KEYS) {
-    const role = await prisma.role.create({
-      data: { pharmacyId: pharmacy.id, key, name: ROLE_NAMES[key], isSystem: true, permissions: { create: DEFAULT_ROLE_PERMISSIONS[key].map((p) => ({ permissionId: perms.get(p)! })) } },
-    });
-    roles[key] = role.id;
-  }
-  return { pharmacy, roles };
-}
-
 const CATEGORIES = [
   ['مسكنات', 'Analgesics'], ['مضادات حيوية', 'Antibiotics'], ['فيتامينات ومكملات', 'Vitamins & Supplements'],
   ['أمراض مزمنة', 'Chronic Care'], ['العناية بالبشرة', 'Skin Care'], ['أطفال', 'Baby Care'],
@@ -71,7 +54,7 @@ async function main() {
     return;
   }
 
-  const { pharmacy, roles } = await createPharmacy(prisma, 'صيدلية النور (تجريبية)', 'Al Noor Pharmacy (Demo)');
+  const { pharmacy, roles } = await createPharmacy(prisma, 'صيدلية النور (تجريبية)', 'Al Noor Pharmacy (Demo)', { phone: '0100000000', address: 'عنوان تجريبي', invoiceFooter: 'شكرًا لزيارتكم — بيانات تجريبية' });
   const hash = await bcrypt.hash(DEMO_PASSWORD, 12);
   const users: Record<string, string> = {};
   for (const [key, email, name] of [['OWNER', 'owner', 'أحمد المالك'], ['MANAGER', 'manager', 'منى المديرة'], ['PHARMACIST', 'pharmacist', 'د. سارة الصيدلانية'], ['CASHIER', 'cashier', 'كريم الكاشير']] as const) {
