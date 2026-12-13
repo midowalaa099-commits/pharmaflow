@@ -66,8 +66,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   const target = hover ?? active;
   useLayoutEffect(() => {
-    const el = target ? links.current.get(target) : undefined;
-    setBox(el ? { top: el.offsetTop, height: el.offsetHeight } : null);
+    const el = target ? links.current.get(target) : undefined, nav = navRef.current;
+    // Measure against the whole nav, not the link's own section, so the highlight lands on the link.
+    setBox(el && nav ? { top: el.getBoundingClientRect().top - nav.getBoundingClientRect().top, height: el.offsetHeight } : null);
   }, [target, pathname]);
 
   return (
