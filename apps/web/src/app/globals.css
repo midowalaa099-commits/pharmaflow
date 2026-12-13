@@ -4,35 +4,37 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Apothecary palette: bottle-glass green, prescription-paper white, dispensing-label amber, lot-stamp red. */
-  --radius: 0.625rem;
-  --background: #f5f8f6;
-  --foreground: #17241f;
-  --card: #ffffff;
-  --card-foreground: #17241f;
-  --popover: #ffffff;
-  --popover-foreground: #17241f;
-  --primary: #0e5e46;
-  --primary-foreground: #ffffff;
-  --secondary: #eaf0ed;
-  --secondary-foreground: #1f3a30;
-  --muted: #eef3f0;
-  --muted-foreground: #5b6b64;
-  --accent: #e2efe8;
-  --accent-foreground: #0b4a37;
-  --destructive: #b3261e;
-  --warning: #b7790f;
-  --success: #1d7a4f;
-  --border: #dde6e1;
-  --input: #cfdad4;
-  --ring: #0e5e46;
-  --chart-1: #0e5e46;
-  --chart-2: #b7790f;
-  --sidebar: #0f2e25;
-  --sidebar-foreground: #d7e6de;
-  --sidebar-muted: #8fb0a1;
-  --sidebar-active: #1c4a3b;
-  --cross: #3ecf8e;
+  /* Night pharmacy: the glowing LED cross over a dark street. */
+  color-scheme: dark;
+  --radius: 0.75rem;
+  --background: #050f0b;
+  --foreground: #e4f1ea;
+  --card: #0a1913;
+  --card-foreground: #e4f1ea;
+  --popover: #0c1e17;
+  --popover-foreground: #e4f1ea;
+  --primary: #3df5a1;
+  --primary-foreground: #03140c;
+  --secondary: #10261d;
+  --secondary-foreground: #cfe6da;
+  --muted: #0d2019;
+  --muted-foreground: #8ba99a;
+  --accent: #11301f;
+  --accent-foreground: #c6f8df;
+  --destructive: #ff6b61;
+  --warning: #ffb84d;
+  --success: #3df5a1;
+  --border: #173126;
+  --input: #22402f;
+  --ring: #3df5a1;
+  --chart-1: #3df5a1;
+  --chart-2: #ffb84d;
+  --sidebar: #030b08;
+  --sidebar-foreground: #b7cfc3;
+  --sidebar-muted: #6f9180;
+  --sidebar-active: #0f2a1e;
+  --cross: #3df5a1;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -72,7 +74,18 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground antialiased; font-feature-settings: 'tnum' 1; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'tnum' 1;
+    /* The LED matrix of a pharmacy sign, faintly, behind everything; plus the glow of the sign itself. */
+    background-image:
+      radial-gradient(1100px 620px at 85% -12%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
+      radial-gradient(color-mix(in oklab, var(--primary) 9%, transparent) 1px, transparent 1.5px);
+    background-size: auto, 22px 22px;
+    background-attachment: fixed;
+  }
+  ::selection { background: color-mix(in oklab, var(--primary) 35%, transparent); color: white; }
+  :focus-visible { outline-color: var(--ring); }
   h1, h2, h3 { text-wrap: balance; }
   /* Numbers, codes and barcodes read left-to-right even inside Arabic text. */
   .ltr-nums { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
@@ -80,6 +93,90 @@
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white; }
+  /* Invoices print on white paper: switch back to ink-on-paper colours. */
+  :root {
+    color-scheme: light;
+    --background: #fff; --foreground: #111; --card: #fff; --card-foreground: #111;
+    --muted: #f2f2f2; --muted-foreground: #555; --border: #d9d9d9; --primary: #0e5e46;
+  }
+  body { background: white; background-image: none; }
+  [data-slot='card']::before, [data-slot='card']::after { display: none; }
   .print-area { box-shadow: none !important; border: none !important; }
+}
+
+/* ---------- Light that follows the pointer across panels (set by useFx) ---------- */
+[data-slot='card'] {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--card) 94%, white 6%) 0%, var(--card) 38%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 6%, transparent);
+}
+[data-slot='card']::before,
+[data-slot='card']::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot, 0);
+  transition: opacity 0.5s var(--ease-out-expo);
+}
+/* the rim lights up where the pointer is */
+[data-slot='card']::before {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 75%, transparent), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* and a soft wash of light under it */
+[data-slot='card']::after {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 7%, transparent), transparent 65%);
+}
+
+/* ---------- A ring of light wherever you touch or click ---------- */
+.fx-ping {
+  position: fixed;
+  z-index: 100;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1.5px solid var(--primary);
+  box-shadow: 0 0 16px var(--primary);
+  animation: fx-ping 0.65s var(--ease-out-expo) forwards;
+}
+@keyframes fx-ping {
+  from { transform: scale(0.4); opacity: 0.9; }
+  to { transform: scale(7); opacity: 0; }
+}
+
+/* ---------- One reveal per page: sections rise in sequence ---------- */
+.fx-page > * { animation: fx-rise 0.7s var(--ease-out-expo) both; }
+.fx-page > *:nth-child(2) { animation-delay: 70ms; }
+.fx-page > *:nth-child(3) { animation-delay: 140ms; }
+.fx-page > *:nth-child(4) { animation-delay: 210ms; }
+.fx-page > *:nth-child(n + 5) { animation-delay: 280ms; }
+@keyframes fx-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Figures come into focus like a display warming up. */
+.fx-materialize { animation: fx-materialize 0.9s var(--ease-out-expo) both; }
+@keyframes fx-materialize {
+  from { opacity: 0; filter: blur(10px); letter-spacing: 0.12em; }
+  to { opacity: 1; filter: none; letter-spacing: normal; }
+}
+
+.fx-glow-text { text-shadow: 0 0 24px color-mix(in oklab, currentColor 45%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fx-ping { display: none; }
 }

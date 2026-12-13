@@ -49,7 +49,7 @@ export default function ProductDetailsPage() {
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
               <CardHeader><CardTitle className="flex items-center justify-between text-base">{t.common.details}
-                {p.archivedAt ? <Badge variant="secondary">{t.common.archived}</Badge> : p.isActive ? <Badge className="bg-emerald-100 text-emerald-800">{t.common.active}</Badge> : <Badge variant="outline">{t.common.inactive}</Badge>}
+                {p.archivedAt ? <Badge variant="secondary">{t.common.archived}</Badge> : p.isActive ? <Badge className="bg-success/10 text-success">{t.common.active}</Badge> : <Badge variant="outline">{t.common.inactive}</Badge>}
               </CardTitle></CardHeader>
               <CardContent>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">

@@ -24,6 +24,7 @@ export const ar = {
     tooMany: 'محاولات كثيرة، حاول بعد دقيقة', changePassword: 'تغيير كلمة المرور', currentPassword: 'كلمة المرور الحالية',
     newPassword: 'كلمة المرور الجديدة', minPassword: 'ثمانية أحرف على الأقل', passwordChanged: 'تم تغيير كلمة المرور',
   },
+  jump: { open: 'انتقل إلى صفحة…', placeholder: 'اكتب اسم الصفحة', empty: 'لا توجد صفحة بهذا الاسم' },
   demo: {
     title: 'جرّب النسخة التجريبية', hint: 'ادخل بأي دور لترى ما يتاح له. البيانات تجريبية وتُعاد كل ليلة.',
     banner: 'نسخة تجريبية: كل البيانات وهمية وتُعاد كل ليلة. تغيير كلمات المرور والموظفين معطّل.',
@@ -148,6 +149,7 @@ export const en: Dictionary = {
     tooMany: 'Too many attempts, try again in a minute', changePassword: 'Change password', currentPassword: 'Current password',
     newPassword: 'New password', minPassword: 'At least 8 characters', passwordChanged: 'Password changed',
   },
+  jump: { open: 'Go to a page…', placeholder: 'Type a page name', empty: 'No page matches that name' },
   demo: {
     title: 'Try the demo', hint: 'Sign in as any role to see what it can do. The data is fake and resets every night.',
     banner: 'Demo: all data is fake and resets every night. Changing passwords and employees is disabled.',

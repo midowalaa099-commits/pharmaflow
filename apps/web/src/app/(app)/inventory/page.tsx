@@ -47,7 +47,7 @@ export default function InventoryPage() {
                 {q.data.items.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell><Link className="hover:text-primary hover:underline" href={`/products/${p.id}`}>{productName(p, lang)}</Link></TableCell>
-                    <TableCell className={`text-end ltr-nums ${p.stock <= p.minStockLevel ? 'font-semibold text-amber-700' : ''}`}>{num(p.stock, lang)}</TableCell>
+                    <TableCell className={`text-end ltr-nums ${p.stock <= p.minStockLevel ? 'font-semibold text-warning' : ''}`}>{num(p.stock, lang)}</TableCell>
                     <TableCell className="text-end ltr-nums text-muted-foreground">{num(p.minStockLevel, lang)}</TableCell>
                     <TableCell className={`text-end ltr-nums ${p.expiredStock ? 'text-destructive' : 'text-muted-foreground'}`}>{num(p.expiredStock, lang)}</TableCell>
                     <TableCell className="text-end"><Money value={p.purchasePrice} /></TableCell>

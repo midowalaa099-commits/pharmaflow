@@ -32,12 +32,12 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 export function StatCard({ label, value, icon: Icon, tone = 'default', hint }: { label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; tone?: 'default' | 'warning' | 'danger' | 'success'; hint?: string }) {
   // Tone colours the figure itself, so a warning reads at a glance without a coloured box.
-  const tones = { default: 'text-foreground', warning: 'text-amber-800', danger: 'text-red-700', success: 'text-emerald-800' };
+  const tones = { default: 'text-foreground', warning: 'text-warning fx-glow-text', danger: 'text-destructive fx-glow-text', success: 'text-success fx-glow-text' };
   return (
     <Card className="h-full gap-0 py-0">
       <CardContent className="p-5">
         <p className="flex items-center gap-2 text-sm text-muted-foreground">{Icon && <Icon className="size-4 shrink-0" />}{label}</p>
-        <p className={cn('mt-2 truncate text-[1.75rem] font-semibold leading-none ltr-nums', tones[tone])}>{value}</p>
+        <p className={cn('fx-materialize mt-3 break-words text-[2rem] font-semibold leading-none ltr-nums', tones[tone])}>{value}</p>
         {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
@@ -136,7 +136,7 @@ export function ConfirmButton({ title, description, onConfirm, children, variant
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
-          <AlertDialogAction className={destructive ? 'bg-destructive text-white hover:bg-destructive/90' : undefined} onClick={() => onConfirm()}>{confirmLabel ?? t.common.confirm}</AlertDialogAction>
+          <AlertDialogAction className={destructive ? 'bg-destructive text-[#2a0603] hover:bg-destructive/90' : undefined} onClick={() => onConfirm()}>{confirmLabel ?? t.common.confirm}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -159,10 +159,10 @@ export function useMoney() {
 export function BatchStatus({ daysToExpiry, isActive, quantity }: { daysToExpiry: number; isActive: boolean; quantity: number }) {
   const { t } = useI18n();
   if (quantity === 0) return <Badge variant="secondary">{t.inventory.statusEmpty}</Badge>;
-  if (daysToExpiry <= 0) return <Badge className="bg-red-50 text-red-800 ring-1 ring-red-200">{t.inventory.statusExpired}</Badge>;
-  if (!isActive) return <Badge className="bg-slate-200 text-slate-800 hover:bg-slate-200">{t.inventory.statusInactive}</Badge>;
-  if (daysToExpiry <= 90) return <Badge className="bg-amber-50 text-amber-800 ring-1 ring-amber-200">{t.inventory.statusExpiring}</Badge>;
-  return <Badge className="bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200">{t.inventory.statusSellable}</Badge>;
+  if (daysToExpiry <= 0) return <Badge className="bg-destructive/10 text-destructive ring-1 ring-destructive/35">{t.inventory.statusExpired}</Badge>;
+  if (!isActive) return <Badge className="bg-muted text-muted-foreground hover:bg-muted">{t.inventory.statusInactive}</Badge>;
+  if (daysToExpiry <= 90) return <Badge className="bg-warning/10 text-warning ring-1 ring-warning/35">{t.inventory.statusExpiring}</Badge>;
+  return <Badge className="bg-success/10 text-success ring-1 ring-success/35">{t.inventory.statusSellable}</Badge>;
 }
 
 export function Spinner({ className }: { className?: string }) {
