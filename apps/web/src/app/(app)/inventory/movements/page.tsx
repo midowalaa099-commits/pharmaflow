@@ -50,7 +50,7 @@ export default function MovementsPage() {
                       <TableCell>{productName(m.product, lang)}</TableCell>
                       <TableCell className="ltr-nums">{m.batch.batchNumber}</TableCell>
                       <TableCell>{href ? <Link href={href}><Badge variant="outline">{types[m.type]}</Badge></Link> : <Badge variant="outline">{types[m.type]}</Badge>}</TableCell>
-                      <TableCell className={`text-end font-medium ltr-nums ${m.quantity < 0 ? 'text-destructive' : 'text-emerald-700'}`}>{m.quantity > 0 ? '+' : ''}{num(m.quantity, lang)}</TableCell>
+                      <TableCell className={`text-end font-medium ltr-nums ${m.quantity < 0 ? 'text-destructive' : 'text-success'}`}>{m.quantity > 0 ? '+' : ''}{num(m.quantity, lang)}</TableCell>
                       <TableCell className="text-end ltr-nums">{num(m.balanceAfter, lang)}</TableCell>
                       <TableCell>{m.userName}</TableCell>
                       <TableCell className="max-w-48 truncate text-muted-foreground" title={m.reason ?? ''}>{m.reason ?? '—'}</TableCell>

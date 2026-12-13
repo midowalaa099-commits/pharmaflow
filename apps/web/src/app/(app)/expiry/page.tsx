@@ -25,15 +25,15 @@ export default function ExpiryPage() {
   const query = tab === 'expired' ? { status: 'expired', sort, page, pageSize: 25 } : { status: 'expiring', days: Number(tab), sort, page, pageSize: 25 };
   const q = useQuery({ queryKey: ['inventory', 'batches', query], queryFn: () => api<Paged<Batch>>('/inventory/batches', { query }), placeholderData: (p) => p });
   const tabs: { key: Tab; label: string; b?: Bucket; tone: string }[] = [
-    { key: 'expired', label: t.expiry.expired, b: s.data?.expired, tone: 'border-red-300 bg-red-50 text-red-800' },
-    { key: '30', label: t.expiry.within30, b: s.data?.within30, tone: 'border-orange-300 bg-orange-50 text-orange-800' },
-    { key: '60', label: t.expiry.within60, b: s.data?.within60, tone: 'border-amber-300 bg-amber-50 text-amber-800' },
-    { key: '90', label: t.expiry.within90, b: s.data?.within90, tone: 'border-yellow-300 bg-yellow-50 text-yellow-800' },
+    { key: 'expired', label: t.expiry.expired, b: s.data?.expired, tone: 'border-destructive/35 bg-destructive/10 text-destructive' },
+    { key: '30', label: t.expiry.within30, b: s.data?.within30, tone: 'border-warning/35 bg-warning/10 text-warning' },
+    { key: '60', label: t.expiry.within60, b: s.data?.within60, tone: 'border-warning/35 bg-warning/10 text-warning' },
+    { key: '90', label: t.expiry.within90, b: s.data?.within90, tone: 'border-warning/35 bg-warning/10 text-warning' },
   ];
   return (
     <RequirePermission perm="inventory.view">
       <PageHeader title={t.expiry.title} actions={<Button variant="outline" size="sm" onClick={() => downloadCsv('/inventory/batches', query, `expiry-${tab}.csv`)}><Download className="size-4" />{t.common.exportCsv}</Button>} />
-      <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{t.expiry.warning}</div>
+      <div className="mb-4 flex items-start gap-2 rounded-md border border-warning/35 bg-warning/10 p-3 text-sm text-warning"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{t.expiry.warning}</div>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4" role="tablist">
         {tabs.map((x) => (
           <button key={x.key} role="tab" aria-selected={tab === x.key} onClick={() => { setTab(x.key); setPage(1); }}

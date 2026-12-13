@@ -87,9 +87,9 @@ function ProductsList() {
                       <TableCell className="hidden md:table-cell">{p.category ? (lang === 'en' && p.category.nameEn ? p.category.nameEn : p.category.nameAr) : '—'}</TableCell>
                       <TableCell className="text-end"><Money value={p.sellingPrice} /></TableCell>
                       <TableCell className="text-end">
-                        <span className={p.stock <= p.minStockLevel ? 'font-semibold text-amber-700 ltr-nums' : 'ltr-nums'}>{num(p.stock, lang)}</span>
+                        <span className={p.stock <= p.minStockLevel ? 'font-semibold text-warning ltr-nums' : 'ltr-nums'}>{num(p.stock, lang)}</span>
                       </TableCell>
-                      <TableCell>{p.archivedAt ? <Badge variant="secondary">{t.common.archived}</Badge> : p.isActive ? <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">{t.common.active}</Badge> : <Badge variant="outline">{t.common.inactive}</Badge>}</TableCell>
+                      <TableCell>{p.archivedAt ? <Badge variant="secondary">{t.common.archived}</Badge> : p.isActive ? <Badge className="bg-success/10 text-success hover:bg-success/10">{t.common.active}</Badge> : <Badge variant="outline">{t.common.inactive}</Badge>}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

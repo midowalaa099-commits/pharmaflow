@@ -21,7 +21,7 @@ export function BatchTable({ items }: { items: Batch[] }) {
         </TableRow></TableHeader>
         <TableBody>
           {items.map((b) => (
-            <TableRow key={b.id} className={cn(b.isExpired && b.quantity > 0 && 'bg-red-50/60')}>
+            <TableRow key={b.id} className={cn(b.isExpired && b.quantity > 0 && 'bg-destructive/10')}>
               <TableCell>{b.product ? <Link href={`/products/${b.product.id}`} className="hover:text-primary hover:underline">{productName(b.product, lang)}</Link> : '—'}</TableCell>
               <TableCell className="ltr-nums">{b.batchNumber}</TableCell>
               <TableCell>{day(b.expiryDate, lang)}</TableCell>
