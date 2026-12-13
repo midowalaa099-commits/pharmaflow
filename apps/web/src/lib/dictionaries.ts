@@ -1,7 +1,7 @@
 // UI strings. Arabic is the default language; English must mirror the same keys (enforced by type).
 
 export const ar = {
-  app: { name: 'فارما فلو', tagline: 'إدارة الصيدلية بذكاء' },
+  app: { name: 'فارما فلو', tagline: 'إدارة الصيدلية بذكاء', pitch: 'مخزون بالدفعات يبيع الأقرب انتهاءً أولًا، ونقطة بيع، ومشتريات، ومرتجعات، وتقارير، بالعربية والإنجليزية.' },
   common: {
     save: 'حفظ', cancel: 'إلغاء', create: 'إنشاء', edit: 'تعديل', delete: 'حذف', view: 'عرض', search: 'بحث', filter: 'تصفية',
     actions: 'إجراءات', loading: 'جارٍ التحميل…', noData: 'لا توجد بيانات', back: 'رجوع', confirm: 'تأكيد', close: 'إغلاق',
@@ -33,7 +33,7 @@ export const ar = {
     todaySales: 'مبيعات اليوم (صافي)', salesCount: 'عدد الفواتير اليوم', grossProfit: 'إجمالي الربح التقديري', totalProducts: 'إجمالي المنتجات',
     lowStock: 'منتجات منخفضة المخزون', nearExpiry: 'دفعات تنتهي خلال 30 يومًا', expired: 'دفعات منتهية الصلاحية', recentSales: 'أحدث المبيعات',
     topProducts: 'الأكثر مبيعًا (30 يومًا)', salesChart: 'المبيعات خلال 14 يومًا', revenue: 'الإيرادات', profit: 'الربح',
-    profitNote: 'الربح = صافي الإيرادات − تكلفة البضاعة المباعة', hidden: 'مخفي',
+    profitNote: 'الربح = صافي الإيرادات − تكلفة البضاعة المباعة', hidden: 'مخفي', today: 'اليوم', shelf: 'حالة المخزون',
   },
   products: {
     title: 'المنتجات', new: 'منتج جديد', editTitle: 'تعديل المنتج', nameAr: 'الاسم بالعربية', nameEn: 'الاسم بالإنجليزية',
@@ -125,7 +125,7 @@ type Widen<T> = T extends string ? string : T extends readonly string[] ? readon
 export type Dictionary = Widen<typeof ar>;
 
 export const en: Dictionary = {
-  app: { name: 'PharmaFlow', tagline: 'Smarter pharmacy management' },
+  app: { name: 'PharmaFlow', tagline: 'Smarter pharmacy management', pitch: 'Batch stock that sells the earliest expiry first, plus point of sale, purchases, returns and reports, in Arabic and English.' },
   common: {
     save: 'Save', cancel: 'Cancel', create: 'Create', edit: 'Edit', delete: 'Delete', view: 'View', search: 'Search', filter: 'Filter',
     actions: 'Actions', loading: 'Loading…', noData: 'No data', back: 'Back', confirm: 'Confirm', close: 'Close',
@@ -157,7 +157,7 @@ export const en: Dictionary = {
     todaySales: "Today's sales (net)", salesCount: 'Invoices today', grossProfit: 'Estimated gross profit', totalProducts: 'Total products',
     lowStock: 'Low-stock products', nearExpiry: 'Batches expiring in 30 days', expired: 'Expired batches', recentSales: 'Recent sales',
     topProducts: 'Top sellers (30 days)', salesChart: 'Sales, last 14 days', revenue: 'Revenue', profit: 'Profit',
-    profitNote: 'Profit = net revenue − cost of goods sold', hidden: 'Hidden',
+    profitNote: 'Profit = net revenue − cost of goods sold', hidden: 'Hidden', today: 'Today', shelf: 'Stock health',
   },
   products: {
     title: 'Products', new: 'New product', editTitle: 'Edit product', nameAr: 'Arabic name', nameEn: 'English name',

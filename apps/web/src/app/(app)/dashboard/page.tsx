@@ -1,6 +1,6 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CalendarX2, Coins, Package, Receipt, TrendingUp, CalendarClock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Coins, Receipt, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ErrorState, Money, PageHeader, productName, RequirePermission, StatCard, useMoney } from '@/components/app';
@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api } from '@/lib/api';
 import { dateTime, num } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 interface Dashboard {
   todaySales: string; todaySalesCount: number; todayGrossProfit: string | null; totalProducts: number; lowStockCount: number; nearExpiryBatches: number; expiredBatches: number;
@@ -28,49 +29,51 @@ export default function DashboardPage() {
       <PageHeader title={t.nav.dashboard} />
       {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {!d ? Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />) : (
-              <>
-                <StatCard label={t.dashboard.todaySales} value={m(d.todaySales)} icon={Coins} />
-                <StatCard label={t.dashboard.salesCount} value={num(d.todaySalesCount, lang)} icon={Receipt} />
-                <StatCard label={t.dashboard.grossProfit} value={d.todayGrossProfit === null ? t.dashboard.hidden : m(d.todayGrossProfit)} icon={TrendingUp} tone="success" hint={t.dashboard.profitNote} />
-                <StatCard label={t.dashboard.totalProducts} value={num(d.totalProducts, lang)} icon={Package} />
-                <Link href="/products?lowStock=1"><StatCard label={t.dashboard.lowStock} value={num(d.lowStockCount, lang)} icon={AlertTriangle} tone={d.lowStockCount ? 'warning' : 'default'} /></Link>
-                <Link href="/expiry"><StatCard label={t.dashboard.nearExpiry} value={num(d.nearExpiryBatches, lang)} icon={CalendarClock} tone={d.nearExpiryBatches ? 'warning' : 'default'} /></Link>
-                <Link href="/expiry"><StatCard label={t.dashboard.expired} value={num(d.expiredBatches, lang)} icon={CalendarX2} tone={d.expiredBatches ? 'danger' : 'default'} /></Link>
-              </>
-            )}
-          </div>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <section aria-labelledby="today-h">
+            <h2 id="today-h" className="mb-3 text-sm font-medium text-muted-foreground">{t.dashboard.today}</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {!d ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-28" />) : (
+                <>
+                  <StatCard label={t.dashboard.todaySales} value={m(d.todaySales)} icon={Coins} />
+                  <StatCard label={t.dashboard.salesCount} value={num(d.todaySalesCount, lang)} icon={Receipt} />
+                  <StatCard label={t.dashboard.grossProfit} value={d.todayGrossProfit === null ? t.dashboard.hidden : m(d.todayGrossProfit)} icon={TrendingUp} tone="success" hint={t.dashboard.profitNote} />
+                </>
+              )}
+            </div>
+          </section>
+          <div className="mt-6 grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
             <Card className="lg:col-span-2">
               <CardHeader><CardTitle className="text-base">{t.dashboard.salesChart}</CardTitle></CardHeader>
               <CardContent className="h-72">
                 {!d ? <Skeleton className="h-full" /> : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={d.salesChart.map((x) => ({ ...x, revenue: Number(x.revenue), label: x.period.slice(5) }))} margin={{ left: 8, right: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} reversed={lang === 'ar'} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11 }} orientation={lang === 'ar' ? 'right' : 'left'} width={56} tickLine={false} axisLine={false} />
-                      <Tooltip formatter={(v) => [m(Number(v)), t.dashboard.revenue]} labelFormatter={(l) => String(l)} />
-                      <Bar dataKey="revenue" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} reversed={lang === 'ar'} tickLine={false} axisLine={{ stroke: 'var(--border)' }} />
+                      <YAxis tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} orientation={lang === 'ar' ? 'right' : 'left'} width={56} tickLine={false} axisLine={false} />
+                      <Tooltip cursor={{ fill: 'var(--accent)' }} formatter={(v) => [m(Number(v)), t.dashboard.revenue]} labelFormatter={(l) => String(l)} />
+                      <Bar dataKey="revenue" fill="var(--chart-1)" radius={[3, 3, 0, 0]} maxBarSize={28} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-base">{t.dashboard.topProducts}</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                {!d ? <Skeleton className="h-48" /> : d.topProducts.length === 0 ? <p className="text-sm text-muted-foreground">{t.common.noData}</p> : d.topProducts.map((p, i) => (
-                  <div key={p.productId} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="flex min-w-0 items-center gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded bg-muted text-xs">{i + 1}</span><span className="truncate">{productName(p, lang)}</span></span>
-                    <span className="shrink-0 text-muted-foreground ltr-nums">{num(p.netQuantity, lang)}</span>
-                  </div>
-                ))}
+            <Card className="gap-3">
+              <CardHeader><CardTitle className="text-base">{t.dashboard.shelf}</CardTitle></CardHeader>
+              <CardContent className="px-2">
+                {!d ? <Skeleton className="mx-3 h-48" /> : (
+                  <ul className="divide-y">
+                    <ShelfRow href="/products?lowStock=1" label={t.dashboard.lowStock} value={d.lowStockCount} tone="warning" />
+                    <ShelfRow href="/expiry" label={t.dashboard.nearExpiry} value={d.nearExpiryBatches} tone="warning" />
+                    <ShelfRow href="/expiry" label={t.dashboard.expired} value={d.expiredBatches} tone="danger" />
+                    <ShelfRow href="/products" label={t.dashboard.totalProducts} value={d.totalProducts} />
+                  </ul>
+                )}
               </CardContent>
             </Card>
           </div>
-          <Card className="mt-4">
+          <div className="mt-4 grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+          <Card className="lg:col-span-2">
             <CardHeader><CardTitle className="text-base">{t.dashboard.recentSales}</CardTitle></CardHeader>
             <CardContent className="px-0">
               <Table>
@@ -78,7 +81,7 @@ export default function DashboardPage() {
                 <TableBody>
                   {d?.recentSales.map((s) => (
                     <TableRow key={s.id}>
-                      <TableCell><Link className="text-primary hover:underline ltr-nums" href={`/sales/${s.id}`}>#{s.number}</Link></TableCell>
+                      <TableCell><Link className="font-medium text-primary underline-offset-4 hover:underline ltr-nums" href={`/sales/${s.id}`}>#{s.number}</Link></TableCell>
                       <TableCell>{dateTime(s.createdAt, lang)}</TableCell>
                       <TableCell>{s.cashier.name}</TableCell>
                       <TableCell className="text-end"><Money value={s.total} /></TableCell>
@@ -88,8 +91,41 @@ export default function DashboardPage() {
               </Table>
             </CardContent>
           </Card>
+          <Card>
+            <CardHeader><CardTitle className="text-base">{t.dashboard.topProducts}</CardTitle></CardHeader>
+            <CardContent>
+              {!d ? <Skeleton className="h-48" /> : d.topProducts.length === 0 ? <p className="text-sm text-muted-foreground">{t.common.noData}</p> : (
+                <ol className="space-y-3">
+                  {d.topProducts.map((p, i) => (
+                    <li key={p.productId} className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="flex min-w-0 items-baseline gap-2.5"><span className="w-4 shrink-0 text-end text-xs text-muted-foreground ltr-nums">{i + 1}</span><span className="truncate">{productName(p, lang)}</span></span>
+                      <span className="shrink-0 font-medium ltr-nums">{num(p.netQuantity, lang)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </CardContent>
+          </Card>
+          </div>
         </>
       )}
     </RequirePermission>
+  );
+}
+
+/** One line of the stock-health list: the figure turns amber or red only when there is something to act on. */
+function ShelfRow({ href, label, value, tone }: { href: string; label: string; value: number; tone?: 'warning' | 'danger' }) {
+  const { lang, dir } = useI18n();
+  const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight;
+  const alert = tone && value > 0;
+  return (
+    <li>
+      <Link href={href} className="group flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring">
+        <span className={cn('size-2 shrink-0 rounded-full', !alert ? 'bg-border' : tone === 'danger' ? 'bg-destructive' : 'bg-warning')} aria-hidden="true" />
+        <span className="min-w-0 flex-1">{label}</span>
+        <span className={cn('text-lg font-semibold ltr-nums', !alert ? 'text-foreground' : tone === 'danger' ? 'text-red-700' : 'text-amber-800')}>{num(value, lang)}</span>
+        <Chevron className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+      </Link>
+    </li>
   );
 }

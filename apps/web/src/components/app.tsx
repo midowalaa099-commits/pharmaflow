@@ -20,10 +20,10 @@ import { cn } from '@/lib/utils';
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+    <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold leading-tight sm:text-[1.75rem]">{title}</h1>
+        {description && <p className="mt-1.5 max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 no-print">{actions}</div>}
     </div>
@@ -31,16 +31,14 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 export function StatCard({ label, value, icon: Icon, tone = 'default', hint }: { label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; tone?: 'default' | 'warning' | 'danger' | 'success'; hint?: string }) {
-  const tones = { default: 'bg-accent text-accent-foreground', warning: 'bg-amber-50 text-amber-700', danger: 'bg-red-50 text-red-700', success: 'bg-emerald-50 text-emerald-700' };
+  // Tone colours the figure itself, so a warning reads at a glance without a coloured box.
+  const tones = { default: 'text-foreground', warning: 'text-amber-800', danger: 'text-red-700', success: 'text-emerald-800' };
   return (
-    <Card className="gap-0 py-0">
-      <CardContent className="flex items-start justify-between gap-3 p-4">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-1 truncate text-2xl font-semibold ltr-nums">{value}</p>
-          {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-        </div>
-        {Icon && <span className={cn('rounded-md p-2', tones[tone])}><Icon className="size-5" /></span>}
+    <Card className="h-full gap-0 py-0">
+      <CardContent className="p-5">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">{Icon && <Icon className="size-4 shrink-0" />}{label}</p>
+        <p className={cn('mt-2 truncate text-[1.75rem] font-semibold leading-none ltr-nums', tones[tone])}>{value}</p>
+        {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
   );
@@ -161,10 +159,10 @@ export function useMoney() {
 export function BatchStatus({ daysToExpiry, isActive, quantity }: { daysToExpiry: number; isActive: boolean; quantity: number }) {
   const { t } = useI18n();
   if (quantity === 0) return <Badge variant="secondary">{t.inventory.statusEmpty}</Badge>;
-  if (daysToExpiry <= 0) return <Badge className="bg-red-100 text-red-800 hover:bg-red-100">{t.inventory.statusExpired}</Badge>;
+  if (daysToExpiry <= 0) return <Badge className="bg-red-50 text-red-800 ring-1 ring-red-200">{t.inventory.statusExpired}</Badge>;
   if (!isActive) return <Badge className="bg-slate-200 text-slate-800 hover:bg-slate-200">{t.inventory.statusInactive}</Badge>;
-  if (daysToExpiry <= 90) return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">{t.inventory.statusExpiring}</Badge>;
-  return <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">{t.inventory.statusSellable}</Badge>;
+  if (daysToExpiry <= 90) return <Badge className="bg-amber-50 text-amber-800 ring-1 ring-amber-200">{t.inventory.statusExpiring}</Badge>;
+  return <Badge className="bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200">{t.inventory.statusSellable}</Badge>;
 }
 
 export function Spinner({ className }: { className?: string }) {

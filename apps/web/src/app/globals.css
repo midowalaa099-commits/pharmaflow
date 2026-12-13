@@ -4,31 +4,35 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.985 0.002 247);
-  --foreground: oklch(0.21 0.02 257);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 257);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 257);
-  /* Pharmacy teal primary */
-  --primary: oklch(0.52 0.105 184);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.006 247);
-  --secondary-foreground: oklch(0.25 0.02 257);
-  --muted: oklch(0.96 0.006 247);
-  --muted-foreground: oklch(0.5 0.02 257);
-  --accent: oklch(0.95 0.02 184);
-  --accent-foreground: oklch(0.3 0.06 184);
-  --destructive: oklch(0.58 0.22 27);
-  --warning: oklch(0.75 0.15 75);
-  --success: oklch(0.6 0.13 150);
-  --border: oklch(0.91 0.008 247);
-  --input: oklch(0.89 0.008 247);
-  --ring: oklch(0.52 0.105 184);
-  --chart-1: oklch(0.52 0.105 184);
-  --chart-2: oklch(0.65 0.14 250);
-  --sidebar: oklch(0.99 0.002 247);
+  /* Apothecary palette: bottle-glass green, prescription-paper white, dispensing-label amber, lot-stamp red. */
+  --radius: 0.625rem;
+  --background: #f5f8f6;
+  --foreground: #17241f;
+  --card: #ffffff;
+  --card-foreground: #17241f;
+  --popover: #ffffff;
+  --popover-foreground: #17241f;
+  --primary: #0e5e46;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf0ed;
+  --secondary-foreground: #1f3a30;
+  --muted: #eef3f0;
+  --muted-foreground: #5b6b64;
+  --accent: #e2efe8;
+  --accent-foreground: #0b4a37;
+  --destructive: #b3261e;
+  --warning: #b7790f;
+  --success: #1d7a4f;
+  --border: #dde6e1;
+  --input: #cfdad4;
+  --ring: #0e5e46;
+  --chart-1: #0e5e46;
+  --chart-2: #b7790f;
+  --sidebar: #0f2e25;
+  --sidebar-foreground: #d7e6de;
+  --sidebar-muted: #8fb0a1;
+  --sidebar-active: #1c4a3b;
+  --cross: #3ecf8e;
 }
 
 @theme inline {
@@ -56,6 +60,10 @@
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-cross: var(--cross);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -64,7 +72,8 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground antialiased; }
+  body { @apply bg-background text-foreground antialiased; font-feature-settings: 'tnum' 1; }
+  h1, h2, h3 { text-wrap: balance; }
   /* Numbers, codes and barcodes read left-to-right even inside Arabic text. */
   .ltr-nums { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 }
