@@ -10,6 +10,8 @@ Pharmacy management SaaS (MVP). It covers batch-based inventory with FEFO, purch
 | `apps/web` | Next.js 15 (App Router), TypeScript strict, Tailwind 4, shadcn/ui, TanStack Query, React Hook Form + Zod, Recharts |
 | `packages/shared` | Permission keys, role defaults and enums shared by both apps |
 
+**For a single pharmacy without internet:** [desktop/](desktop/README.md) is a separate offline Windows edition (Windows 7 SP1 and later).
+
 More docs:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, data model, security model
 - [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md): FEFO, purchases, returns, financial formulas, AI rules

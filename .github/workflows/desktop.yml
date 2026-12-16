@@ -1,0 +1,68 @@
+name: Windows edition
+
+on:
+  push:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - name: Test the rules and build the installer
+        run: npm run dist
+      - name: Install it
+        run: |
+          $setup = (Get-Item release/PharmaFlow-Setup-*.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter PharmaFlow.exe).FullName
+          if (-not $exe) { throw 'The program was not installed' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\PharmaFlow.lnk")) { throw 'No desktop shortcut' }
+          "SETUP=$setup" >> $env:GITHUB_ENV
+          "INSTALLED=$exe" >> $env:GITHUB_ENV
+      - name: A working day, 64-bit as installed
+        run: $env:APP = $env:INSTALLED; $env:SHOTS = "$env:RUNNER_TEMP\shots\x64"; node test/e2e.mjs
+      - name: A working day, 32-bit
+        run: $env:APP = (Resolve-Path release/win-ia32-unpacked/PharmaFlow.exe).Path; $env:SHOTS = "$env:RUNNER_TEMP\shots\ia32"; node test/e2e.mjs
+      - name: Updating and uninstalling keep the data
+        run: |
+          $db = "$env:APPDATA\PharmaFlow\pharmaflow.db"
+          $p = Start-Process $env:INSTALLED -PassThru
+          for ($i = 0; $i -lt 30 -and -not (Test-Path $db); $i++) { Start-Sleep 1 }
+          Start-Sleep 3
+          if ($p.HasExited) { throw "The program closed by itself ($($p.ExitCode))" }
+          Stop-Process -Name PharmaFlow -Force; Start-Sleep 2
+          if (-not (Test-Path $db)) { throw 'The data is not where the guide says' }
+          Start-Process $env:SETUP -ArgumentList '/S' -Wait
+          if (-not (Test-Path $env:INSTALLED)) { throw 'Updating removed the program' }
+          if (-not (Test-Path $db)) { throw 'Updating removed the data' }
+          $un = (Get-ChildItem (Split-Path $env:INSTALLED) -Filter 'Uninstall*.exe').FullName
+          Start-Process $un -ArgumentList '/S' -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $env:INSTALLED); $i++) { Start-Sleep 1 }
+          if (Test-Path $env:INSTALLED) { throw 'Uninstalling left the program' }
+          if (-not (Test-Path $db)) { throw 'Uninstalling removed the data' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screens
+          path: ${{ runner.temp }}/shots
+          retention-days: 7

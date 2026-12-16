@@ -1,0 +1,68 @@
+{
+  "name": "pharmaflow-desktop",
+  "productName": "PharmaFlow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PharmaFlow offline pharmacy system for Windows 7 and later",
+  "author": "PharmaFlow",
+  "main": "dist/main.js",
+  "scripts": {
+    "postinstall": "node scripts/native.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "test": "node scripts/test.mjs",
+    "e2e": "npm run build && node test/e2e.mjs",
+    "dist": "npm run typecheck && npm test && npm run build && electron-builder --win --ia32 --x64 --publish never && node scripts/native.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "9.6.0"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "22.3.27",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.93.0",
+    "playwright-core": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  },
+  "build": {
+    "appId": "app.pharmaflow.desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "!dist/test",
+      "!**/better-sqlite3/{deps,src}/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "ar",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "PharmaFlow-Setup-${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    },
+    "npmRebuild": false,
+    "beforePack": "scripts/pack.mjs",
+    "afterPack": "scripts/pack.mjs"
+  }
+}
