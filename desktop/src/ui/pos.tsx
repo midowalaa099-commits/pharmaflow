@@ -65,7 +65,7 @@ function Counter() {
   const total = (quote.data?.total ?? 0) + fee;
   const tendered = cart.tendered ?? total;
   const credit = cart.method === 'credit' ? total - (cart.paidCash ?? 0) : 0;
-  const focusSearch = () => setTimeout(() => search.current?.focus(), 30);
+  const focusSearch = () => search.current?.focus();
 
   function addProduct(p: ProductRow, batchId: number | null = null) {
     const same = cart.lines.find((l) => l.productId === p.id && l.batchId === batchId);

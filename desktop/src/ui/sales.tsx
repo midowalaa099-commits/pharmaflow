@@ -2,7 +2,7 @@ import { Bike, Printer, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { qtyText } from '../shared/units';
 import { api, daysAgo, problem, today, useAction, useApi, useCan, useSession, whenText } from './lib';
-import { Button, Check, Empty, Expiry, Field, FormModal, Modal, Money, PageHead, QtyInput, Segments, Table, Tag, Text } from './kit';
+import { Button, Check, DateInput, Empty, Expiry, Field, FormModal, Modal, Money, PageHead, QtyInput, Segments, Table, Tag, Text } from './kit';
 import { printReceipt } from './print';
 
 export function Range({ from, to, onRange }: { from: string; to: string; onRange(from: string, to: string): void }) {
@@ -10,8 +10,8 @@ export function Range({ from, to, onRange }: { from: string; to: string; onRange
   const presets: [string, string, string][] = [['اليوم', today(), today()], ['أمس', daysAgo(1), daysAgo(1)], ['7 أيام', daysAgo(6), today()], ['هذا الشهر', month, today()]];
   const active = presets.find(([, a, b]) => a === from && b === to)?.[0] ?? '';
   return <div className="range"><Segments label="الفترة" value={active} onValue={(v) => { const p = presets.find((x) => x[0] === v)!; onRange(p[1], p[2]); }} options={presets.map(([l]) => [l, l])} />
-    <input className="input" type="date" aria-label="من" value={from} max={to} onChange={(e) => e.target.value && onRange(e.target.value, to < e.target.value ? e.target.value : to)} />
-    <input className="input" type="date" aria-label="إلى" value={to} min={from} onChange={(e) => e.target.value && onRange(from, e.target.value)} /></div>;
+    <DateInput label="من" value={from} max={to} onValue={(v) => onRange(v, to)} />
+    <DateInput label="إلى" value={to} min={from} onValue={(v) => onRange(from, v)} /></div>;
 }
 
 const REFUND: Record<string, string> = { cash: 'نقدًا', bank: 'على الفيزا أو المحفظة', credit: 'على حساب العميل', due: 'من قيمة التوصيل' };

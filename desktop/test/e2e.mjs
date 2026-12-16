@@ -213,9 +213,18 @@ try {
   await field('الاسم', dialog()).fill('المتحدة للصيادلة');
   await button('حفظ', dialog()).click();
   await page.getByLabel('رقم الفاتورة').fill('A-1001');
+  // Day first whatever the Windows region is, and the calendar still sets it.
+  const [y, m] = day(0).split('-');
+  const date = page.locator('.date');
+  await date.locator('input').fill(`${y}-${m}-01`);
+  assert.equal(await date.locator('.num').innerText(), `01/${m}/${y}`);
+  await date.locator('input').fill(day(0));
+  await date.getByRole('button').click(); // a calendar that cannot open is reported as a page error
+  await page.keyboard.press('Escape');
   await scan('0106221155012345' + '17290331' + '10LOT7');
   const row = page.locator('.entry tbody tr').first();
   await row.waitFor();
+  assert.ok(await row.getByLabel('علب').evaluate((el) => el === document.activeElement), 'the cursor is in the boxes field as soon as the row appears, never later while something else is being typed');
   assert.equal(await row.getByLabel('الصلاحية').inputValue(), '03/29');
   await row.getByLabel('علب').fill('20');
   await row.getByLabel('بونص').fill('2');

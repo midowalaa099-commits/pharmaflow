@@ -1,11 +1,12 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { PurchaseItemInput } from '../main/accounts';
 import type { ProductRow } from '../main/catalog';
 import type { Account } from '../shared/access';
 import { egp } from '../shared/units';
 import { api, dateText, monthStart, newKey, problem, toast, today, useAction, useApi, useCan, useDraft, useSession } from './lib';
-import { Button, Check, cx, Empty, Expiry, ExpiryInput, Field, isDigits, Modal, Money, MoneyInput, NumberInput, PageHead, Picker, Select, StockView, Table, Tag, Text } from './kit';
+import { Button, Check, cx, DateInput, Empty, Expiry, ExpiryInput, Field, isDigits, Modal, Money, MoneyInput, NumberInput, PageHead, Picker, Select, StockView, Table, Tag, Text } from './kit';
 import { ACCOUNT_OPTIONS, PartyForm } from './parties';
 import { ProductForm } from './products';
 import { Range } from './sales';
@@ -61,8 +62,9 @@ function NewPurchase({ onClose }: { onClose(): void }) {
 
   const addRow = (p: Pick<ProductRow, 'id' | 'name' | 'box_price'>, expiry: string | null = null, lot = '') => {
     const row: Row = { id: newKey(), productId: p.id, name: p.name, boxes: null, bonus: null, boxPrice: p.box_price, pct: Number(set?.purchase_discount ?? 20), cost: null, byCost: false, expiry, noExpiry: false, lot };
-    setD((o) => ({ ...o, rows: [...o.rows, row] }));
-    setTimeout(() => document.getElementById(`boxes-${row.id}`)?.focus(), 50);
+    // At once, not on a timer: on a slow computer a late jump would land the next number in the wrong field.
+    flushSync(() => setD((o) => ({ ...o, rows: [...o.rows, row] })));
+    document.getElementById(`boxes-${row.id}`)?.focus();
   };
   const scanned = async (raw: string) => {
     try {
@@ -92,7 +94,7 @@ function NewPurchase({ onClose }: { onClose(): void }) {
   return <div className="purchase"><PageHead title="فاتورة شراء جديدة"><Button kind="quiet" onClick={onClose}>رجوع، وتبقى الفاتورة محفوظة كمسودة</Button>{d.rows.length > 0 && <Button kind="quiet" onClick={() => setD(empty())}>مسح المسودة</Button>}</PageHead>
     <div className="panel grid four">
       <div className="field"><label className="field-label" htmlFor="supplier">المورد</label><div className="joined"><Select id="supplier" value={d.supplier} onValue={(supplier) => put({ supplier })} options={[['', 'شراء نقدي بدون مورد'], ...(suppliers ?? []).map((s) => [String(s.id), s.name] as [string, string])]} /><Button aria-label="مورد جديد" onClick={() => setSupplierForm(true)}><Plus /></Button></div></div>
-      <Field label="رقم الفاتورة"><Text dir="ltr" value={d.invoiceNo} onValue={(invoiceNo) => put({ invoiceNo })} /></Field><Field label="تاريخ الفاتورة"><input className="input" type="date" max={today()} value={d.date} onChange={(e) => e.target.value && put({ date: e.target.value })} /></Field></div>
+      <Field label="رقم الفاتورة"><Text dir="ltr" value={d.invoiceNo} onValue={(invoiceNo) => put({ invoiceNo })} /></Field><Field label="تاريخ الفاتورة"><DateInput label="تاريخ الفاتورة" max={today()} value={d.date} onValue={(date) => put({ date })} /></Field></div>
     <Picker inputRef={search} autoFocus value={q} onValue={setQ} rows={found} placeholder="مرر العلبة على القارئ، أو اكتب اسم الصنف لإضافته" onPick={(p) => addRow(p)} onEnterText={(t) => { if (!isDigits(t)) return false; setQ(''); scanned(t); return true; }}
       render={(p) => <><span className="pick-name" dir="auto">{p.name}</span><StockView qty={p.stock} pack={p} /><Money v={p.box_price} /></>}>
       {found?.length === 0 && can('products') && <div className="picker-none">لا يوجد صنف بهذا الاسم. <Button onMouseDown={(e) => e.preventDefault()} onClick={() => { setAdd({ name: q }); setQ(''); }}><Plus />إضافة صنف جديد</Button></div>}</Picker>

@@ -1,8 +1,8 @@
-import { X } from 'lucide-react';
+import { CalendarDays, X } from 'lucide-react';
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { egp, expiryText, type Pack, parseEgp, parseExpiry, parseNum, qtyText, splitQty, type Unit, UNIT_NAME, unitsOf, unitSize } from '../shared/units';
-import { toast, today, useAction } from './lib';
+import { dateText, toast, today, useAction } from './lib';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -114,6 +114,13 @@ export function Table<T extends { id: number | string }>({ rows, columns, onRow,
   </table></div>;
 }
 
+/** The browser's own date box follows the Windows region and shows 12/05 for 5 December on US settings, so only its calendar is used. */
+export function DateInput({ label, value, min, max, onValue }: { label: string; value: string; min?: string; max?: string; onValue(v: string): void }) {
+  const picker = useRef<HTMLInputElement>(null);
+  return <span className="date"><button type="button" className="input" aria-label={`${label} ${dateText(value)}`} onClick={() => picker.current?.showPicker()}><span className="num">{dateText(value)}</span><CalendarDays /></button>
+    <input ref={picker} type="date" tabIndex={-1} aria-hidden="true" value={value} min={min} max={max} onChange={(e) => e.target.value && onValue(e.target.value)} /></span>;
+}
+
 // ---- dialogs ----
 export function Modal({ title, children, onClose, footer, size = 'm' }: { title: string; children: ReactNode; onClose(): void; footer?: ReactNode; size?: 's' | 'm' | 'l' }) {
   const box = useRef<HTMLDivElement>(null);
@@ -136,7 +143,9 @@ export function Modal({ title, children, onClose, footer, size = 'm' }: { title:
       }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); before?.isConnected && before.focus(); };
+    return () => { document.removeEventListener('keydown', onKey); 
+      // Whoever closed the dialog may already have put the cursor where it belongs.
+      if (before?.isConnected && (document.activeElement === document.body || el.contains(document.activeElement))) before.focus(); };
   }, []);
   return createPortal(<div className="overlay">
     <div className={`modal modal-${size}`} role="dialog" aria-modal="true" aria-labelledby={id} ref={box}>
