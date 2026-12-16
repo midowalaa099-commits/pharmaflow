@@ -1,6 +1,7 @@
 // Drives the real program the way a pharmacist would: first run, scanner, sale, delivery, return, purchase, closing, restart.
 // Run with a packaged program: APP="C:\\...\\PharmaFlow.exe" node test/e2e.mjs
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -26,6 +27,8 @@ let { app, page } = await start();
 const shot = async (name) => { if (shots) { await page.waitForTimeout(250); await page.screenshot({ path: join(shots, `${name}.png`) }); } };
 // Playwright cannot call into Electron 22's main process, so leave the way the pharmacist does: the window's X.
 const leave = async () => { const gone = new Promise((r) => app.process().once('exit', r)); await page.close(); await gone; };
+// On Windows Playwright starts the program through a shell, so only ending the whole tree really stops it.
+const kill = () => (process.platform === 'win32' ? execFileSync('taskkill', ['/pid', String(app.process().pid), '/T', '/F']) : app.process().kill('SIGKILL'));
 const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
 const field = (name, scope = page) => scope.getByLabel(name, { exact: true });
 const go = (name) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
@@ -164,7 +167,7 @@ try {
 
   // ---- a power cut: the waiting invoice must still be there ----
   await page.waitForTimeout(500);
-  app.process().kill('SIGKILL');
+  kill();
   await new Promise((r) => setTimeout(r, 1500));
   ({ app, page } = await start());
   await page.getByLabel('كلمة المرور').fill('0000');
@@ -268,6 +271,7 @@ try {
   if (shots) await page.screenshot({ path: join(shots, 'failed.png') }).catch(() => {});
   console.error(e);
   process.exitCode = 1;
-  app.process().kill('SIGKILL');
+  try { kill(); } catch { /* it may have closed already */ }
+  await new Promise((r) => setTimeout(r, 1500));
 }
 rmSync(data, { recursive: true, force: true, maxRetries: 5 });
